@@ -5,7 +5,7 @@ A product-centric website for Regional Product, Middle Mile Optimisation (Shopee
 ## Live links
 
 - **Site (GitHub Pages, live):** https://andyyu6227.github.io/regional-product-hub/
-- **Streamlit wrapper:** one-time deploy needed (see below). Suggested URL after deploy: https://regional-product-hub.streamlit.app/. Streamlit Community Cloud has no CLI/API for creating a new app, so the first app must be created in the web UI with the repo owner's GitHub login.
+- **Streamlit wrapper:** **not created yet** — Streamlit Community Cloud has no CLI/API for creating a new app, so the first app must be created in the web UI with the repo owner's GitHub login (one click; see below). Suggested URL after deploy: https://regional-product-hub.streamlit.app/. Use the GitHub Pages link for now.
 
 The Streamlit app embeds the GitHub Pages site full-screen. Direct deep links (for example a product page or the 2027 plan) should use the GitHub Pages URL.
 
