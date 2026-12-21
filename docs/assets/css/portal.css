@@ -849,6 +849,9 @@ a.rp-watch__item:hover { transform: translateY(-1px); border-color: rgba(238, 77
    Bounded UI polish: table legibility, card rhythm, mobile cue
    ============================================================ */
 .rp-table-wrap {
+  min-width: 0;
+  max-width: 100%;
+  contain: inline-size;
   border-color: #D8D1C5;
   scrollbar-width: thin;
   scrollbar-color: #C77B58 #F2EDE4;
@@ -898,6 +901,8 @@ a.rp-watch__item:hover { transform: translateY(-1px); border-color: rgba(238, 77
   .rp-section__head { margin-bottom: 24px; }
   .rp-project-list { gap: 18px; }
   .rp-project__body { padding: 14px; }
+  .direction-note { flex-wrap: wrap; }
+  .direction-note .text-link { white-space: normal; }
   .rp-table-wrap {
     padding-bottom: 8px;
     border-right: 3px solid #D99070;

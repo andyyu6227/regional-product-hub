@@ -4,14 +4,14 @@ A product-centric website for Regional Product, Middle Mile Optimisation (Shopee
 
 ## Live links
 
-- **Site (GitHub Pages):** https://andyyu6227.github.io/regional-product-hub/
-- **Streamlit wrapper:** https://regional-product-hub.streamlit.app/ (deploy once from this repo; see below)
+- **Site (GitHub Pages, live):** https://andyyu6227.github.io/regional-product-hub/
+- **Streamlit wrapper:** one-time deploy needed (see below). Suggested URL after deploy: https://regional-product-hub.streamlit.app/. Streamlit Community Cloud has no CLI/API for creating a new app, so the first app must be created in the web UI with the repo owner's GitHub login.
 
 The Streamlit app embeds the GitHub Pages site full-screen. Direct deep links (for example a product page or the 2027 plan) should use the GitHub Pages URL.
 
 ## What is in this repo
 
-- `docs/` — the built static site served by GitHub Pages (Home, Products, Team, 2027 plan, Knowledge base, Data notes, five product report cards, redirect aliases, assets/fonts).
+- `docs/` — the built static site served by GitHub Pages (Home, Products, Team, 2027 plan, Knowledge base, Data notes, five product report cards, redirect aliases, assets/fonts). Latest build: 21 Dec 2026, sheet sync 18 Dec 2026, UI polish by the Kimi UI Review agent.
 - `streamlit_app.py` — Streamlit Community Cloud shell that displays the site edge-to-edge.
 - `requirements.txt`, `.streamlit/config.toml` — Streamlit Cloud settings.
 
@@ -23,8 +23,8 @@ GitHub Pages publishes `docs/` from `main` automatically after each push.
 
 First-time Streamlit Cloud deploy (one manual click; Streamlit Community Cloud has no CLI/API for app creation):
 
-1. Sign in at https://share.streamlit.io with GitHub (`andyyu6227`).
-2. Create an app from `andyyu6227/regional-product-hub`, branch `main`, main file `streamlit_app.py`.
+1. Open the deploy link: https://share.streamlit.io/deploy?repository=andyyu6227/regional-product-hub&branch=main&mainModule=streamlit_app.py — sign in with GitHub (`andyyu6227`) if asked.
+2. Confirm repo `andyyu6227/regional-product-hub`, branch `main`, main file `streamlit_app.py`; click **Deploy**.
 3. Choose the subdomain `regional-product-hub` (URL then https://regional-product-hub.streamlit.app/).
 
 After that, every push to `main` rebuilds the Streamlit app.
