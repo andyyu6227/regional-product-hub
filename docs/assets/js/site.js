@@ -8,7 +8,8 @@
 
   function termMatches(haystack, term) {
     if (!term) return true;
-    if (term.length <= 2) {
+    var lifecycle = { pilot: 1, active: 1, maintenance: 1, retired: 1 };
+    if (term.length <= 2 || lifecycle[term]) {
       var escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       try {
         return new RegExp('(^|[^a-z0-9])' + escaped + '($|[^a-z0-9])', 'i').test(haystack);
@@ -154,166 +155,82 @@
     }
   }
 
-  /* ---------- capabilities catalog filters ---------- */
+  /* ---------- product module filters (phase + search) ---------- */
   var capGrid = doc.getElementById('capGrid');
   if (capGrid) {
     var capCards = Array.prototype.slice.call(capGrid.querySelectorAll('[data-capability]'));
+    var capModules = Array.prototype.slice.call(capGrid.querySelectorAll('[data-module-section]'));
     var capCount = doc.getElementById('capCount');
     var capEmpty = doc.getElementById('capEmpty');
     var capHelp = doc.getElementById('capHelp');
     var capSearch = doc.getElementById('capSearch');
-    var capMarketNote = doc.getElementById('capMarketNote');
     var resetButton = doc.getElementById('capReset');
-    var filterButtons = Array.prototype.slice.call(doc.querySelectorAll('[data-filter-group]'));
+    var filterButtons = Array.prototype.slice.call(doc.querySelectorAll('[data-filter-group="phase"]'));
+    var phaseLabels = { pilot: 'Pilot', active: 'Active', maintenance: 'Maintenance', retired: 'Retired' };
 
-    var state = { stage: 'all', market: 'all', domain: 'all', q: '' };
+    var state = { phase: 'all', q: '' };
     var params = new URLSearchParams(window.location.search);
-    ['stage', 'market', 'domain'].forEach(function (key) {
-      var value = params.get(key);
-      if (value && filterButtons.some(function (btn) {
-        return btn.getAttribute('data-filter-group') === key && btn.getAttribute('data-filter-value') === value;
-      })) {
-        state[key] = value;
-      }
-    });
+    var initialPhase = params.get('phase');
+    if (initialPhase && filterButtons.some(function (btn) { return btn.getAttribute('data-filter-value') === initialPhase; })) {
+      state.phase = initialPhase;
+    }
     if (params.get('q')) state.q = params.get('q');
-
-    function hasMarket(card, attr, market) {
-      return listAttr(card, attr).indexOf(market) !== -1;
-    }
-
-    function setMarketStatus(card) {
-      var globalChip = card.querySelector('[data-global-status]');
-      var marketChip = card.querySelector('[data-market-status]');
-      if (!marketChip) return;
-      if (state.market === 'all') {
-        if (globalChip) globalChip.hidden = false;
-        marketChip.hidden = true;
-        return;
-      }
-      var kind = 'scope';
-      var label = 'Not in this market';
-      if (hasMarket(card, 'data-live-markets', state.market)) { kind = 'live'; label = 'Live in ' + state.market; }
-      else if (hasMarket(card, 'data-pilot-markets', state.market)) { kind = 'pilot'; label = 'Piloting in ' + state.market; }
-      else if (hasMarket(card, 'data-build-markets', state.market)) { kind = 'building'; label = 'Building in ' + state.market; }
-      else if (hasMarket(card, 'data-new-markets', state.market)) { kind = 'scope'; label = '2027 new market'; }
-      if (globalChip) globalChip.hidden = true;
-      marketChip.hidden = false;
-      marketChip.className = 'status cap-market-status status--' + kind;
-      marketChip.textContent = label;
-    }
-
-    function buildMarketNote() {
-      if (!capMarketNote) return;
-      if (state.market === 'all') {
-        capMarketNote.hidden = true;
-        capMarketNote.textContent = '';
-        return;
-      }
-      var groups = { live: [], pilot: [], build: [], next: [] };
-      capCards.forEach(function (card) {
-        if (!hasMarket(card, 'data-markets', state.market)) return;
-        var name = card.getAttribute('data-product-name') || 'Capability';
-        if (hasMarket(card, 'data-live-markets', state.market)) groups.live.push(name);
-        else if (hasMarket(card, 'data-pilot-markets', state.market)) groups.pilot.push(name);
-        else if (hasMarket(card, 'data-build-markets', state.market)) groups.build.push(name);
-        else if (hasMarket(card, 'data-new-markets', state.market)) groups.next.push(name);
-      });
-      var parts = [];
-      if (groups.live.length) parts.push('live — ' + groups.live.join(', '));
-      if (groups.pilot.length) parts.push('piloting — ' + groups.pilot.join(', '));
-      if (groups.build.length) parts.push('in build — ' + groups.build.join(', '));
-      if (groups.next.length) parts.push('2027 new markets — ' + groups.next.join(', '));
-      capMarketNote.textContent = 'In ' + state.market + ': ' + (parts.length ? parts.join('; ') : 'no product is mapped in this snapshot') + '.';
-      capMarketNote.hidden = false;
-    }
 
     function applyFilters() {
       var query = state.q.trim().toLowerCase();
       var terms = query ? query.split(/\s+/) : [];
       var shown = 0;
-      var matchesBase = function (card) {
-        return state.domain === 'all' || card.getAttribute('data-domain') === state.domain;
-      };
-      var baseQuery = function (card) {
-        if (!matchesBase(card)) return false;
-        if (!terms.length) return true;
-        var haystack = (card.getAttribute('data-search') || '').toLowerCase();
-        return terms.every(function (term) { return termMatches(haystack, term); });
-      };
 
-      capCards.forEach(function (card) {
-        var matchesMarket = state.market === 'all' || (card.getAttribute('data-markets') || '').split(' ').indexOf(state.market) !== -1;
-        var matchesStage;
-        if (state.stage === 'all') {
-          matchesStage = true;
-        } else if (state.market === 'all') {
-          matchesStage = card.getAttribute('data-stage') === state.stage;
-        } else if (state.stage === 'live') {
-          matchesStage = hasMarket(card, 'data-live-markets', state.market) || hasMarket(card, 'data-pilot-markets', state.market);
-        } else {
-          matchesStage = hasMarket(card, 'data-build-markets', state.market);
-        }
-        var matchesDomain = matchesBase(card);
-        var haystack = (card.getAttribute('data-search') || '').toLowerCase();
-        var matchesQuery = terms.every(function (term) { return termMatches(haystack, term); });
-        var visible = matchesStage && matchesMarket && matchesDomain && matchesQuery;
-        card.hidden = !visible;
-        if (visible) shown += 1;
-        setMarketStatus(card);
+      capModules.forEach(function (moduleSection) {
+        var moduleCards = Array.prototype.slice.call(moduleSection.querySelectorAll('[data-capability]'));
+        var moduleShown = 0;
+        moduleCards.forEach(function (card) {
+          var matchesPhase = state.phase === 'all' || card.getAttribute('data-phase') === state.phase;
+          var haystack = (card.getAttribute('data-search') || '').toLowerCase();
+          var matchesQuery = terms.every(function (term) { return termMatches(haystack, term); });
+          var visible = matchesPhase && matchesQuery;
+          card.hidden = !visible;
+          if (visible) {
+            shown += 1;
+            moduleShown += 1;
+          }
+        });
+        moduleSection.hidden = moduleShown === 0;
+        var moduleCount = moduleSection.querySelector('[data-module-count]');
+        if (moduleCount) moduleCount.textContent = String(moduleShown);
       });
 
-      buildMarketNote();
-
-      if (capCount) {
-        capCount.textContent = shown + ' of ' + capCards.length + ' products';
-      }
-      var filtersActive = state.stage !== 'all' || state.market !== 'all' || state.domain !== 'all' || state.q.trim() !== '';
+      if (capCount) capCount.textContent = shown + ' of ' + capCards.length + ' products';
+      var filtersActive = state.phase !== 'all' || query !== '';
       if (capEmpty) capEmpty.hidden = shown !== 0;
       if (capHelp) capHelp.hidden = filtersActive || shown === 0;
+
       if (capEmpty) {
         var emptyTitle = capEmpty.querySelector('h3');
         var emptyText = capEmpty.querySelector('p');
-        var marketEmpty = state.market !== 'all' && (state.stage === 'live' || state.stage === 'building') && shown === 0;
-        var activeDomainButton = filterButtons.filter(function (btn) {
-          return btn.getAttribute('data-filter-group') === 'domain' && btn.getAttribute('aria-pressed') === 'true';
-        })[0];
-        var activeDomainLabel = activeDomainButton ? activeDomainButton.innerText.trim().replace(/\s+/g, ' ') : state.domain;
-        var stageText = state.stage === 'live' ? 'live or piloting ' : (state.stage === 'building' ? 'building ' : '');
-        var whereText = state.market !== 'all' ? ' in ' + state.market : '';
         if (emptyTitle) {
           if (query) {
-            emptyTitle.textContent = 'No product matches that decision wording yet.';
-          } else if (state.domain !== 'all') {
-            emptyTitle.textContent = 'No ' + stageText + activeDomainLabel + ' product' + whereText + ' matches these filters yet.';
-          } else if (marketEmpty && state.stage === 'live') {
-            emptyTitle.textContent = 'No live or piloting product in ' + state.market + ' yet.';
-          } else if (marketEmpty && state.stage === 'building') {
-            emptyTitle.textContent = 'Nothing is in build for ' + state.market + ' in this snapshot.';
+            emptyTitle.textContent = 'No product matches that problem wording yet.';
+          } else if (state.phase !== 'all') {
+            emptyTitle.textContent = 'No ' + (phaseLabels[state.phase] || state.phase) + ' products yet.';
           } else {
             emptyTitle.textContent = 'No product matches those filters yet.';
           }
         }
         if (emptyText) {
           if (query) {
-            emptyText.textContent = 'Try a broader phrase like “truck utilisation”, a market filter, or reset. If the decision is new, tell the portfolio team.';
-          } else if (state.domain !== 'all') {
-            var clearParts = ['the ' + activeDomainLabel + ' tab'];
-            if (state.stage !== 'all') clearParts.push('Stage');
-            emptyText.textContent = 'Clear ' + clearParts.join(' and ') + ' to see what is mapped' + (state.market !== 'all' ? ' to ' + state.market : '') + ', or reset the filters. If the decision is new, the portfolio team can scope it with you.';
-          } else if (marketEmpty) {
-            emptyText.textContent = 'Clear Stage to see every product mapped to ' + state.market + ', or reset the filters. The market note lists what is mapped. If the decision is new, the portfolio team can scope it with you.';
+            emptyText.textContent = 'Try a broader phrase like “truck utilisation”, another phase, or reset. If the problem is new, tell the squad.';
+          } else if (state.phase !== 'all') {
+            emptyText.textContent = 'Try another phase or reset the filters. If the product is not here yet, the squad can scope it with you.';
           } else {
-            emptyText.textContent = 'Try another market or reset the filters. If the decision is new, the portfolio team can scope it with you.';
+            emptyText.textContent = 'Try another phase or reset the filters. If the problem is new, the squad can scope it with you.';
           }
         }
       }
 
       if (window.history && window.history.replaceState) {
         var next = new URLSearchParams();
-        ['stage', 'market', 'domain'].forEach(function (key) {
-          if (state[key] !== 'all') next.set(key, state[key]);
-        });
+        if (state.phase !== 'all') next.set('phase', state.phase);
         if (state.q.trim()) next.set('q', state.q.trim());
         var queryString = next.toString();
         var hash = window.location.hash || '';
@@ -324,15 +241,12 @@
     }
 
     filterButtons.forEach(function (btn) {
-      var group = btn.getAttribute('data-filter-group');
       var value = btn.getAttribute('data-filter-value');
-      btn.setAttribute('aria-pressed', String(state[group] === value));
+      btn.setAttribute('aria-pressed', String(state.phase === value));
       btn.addEventListener('click', function () {
-        state[group] = value;
+        state.phase = value;
         filterButtons.forEach(function (other) {
-          if (other.getAttribute('data-filter-group') === group) {
-            other.setAttribute('aria-pressed', String(other === btn));
-          }
+          other.setAttribute('aria-pressed', String(other === btn));
         });
         applyFilters();
       });
@@ -348,7 +262,7 @@
 
     if (resetButton) {
       resetButton.addEventListener('click', function () {
-        state = { stage: 'all', market: 'all', domain: 'all', q: '' };
+        state = { phase: 'all', q: '' };
         if (capSearch) capSearch.value = '';
         filterButtons.forEach(function (btn) {
           btn.setAttribute('aria-pressed', String(btn.getAttribute('data-filter-value') === 'all'));
@@ -366,6 +280,22 @@
       });
     }
 
+    // Domain jumps should still land when the target module is hidden by a phase filter.
+    Array.prototype.slice.call(doc.querySelectorAll('.rp-domain-nav a')).forEach(function (link) {
+      link.addEventListener('click', function () {
+        var href = link.getAttribute('href') || '';
+        var target = href.charAt(0) === '#' ? doc.querySelector(href) : null;
+        if (target && target.hidden) {
+          state = { phase: 'all', q: '' };
+          if (capSearch) capSearch.value = '';
+          filterButtons.forEach(function (btn) {
+            btn.setAttribute('aria-pressed', String(btn.getAttribute('data-filter-value') === 'all'));
+          });
+          applyFilters();
+        }
+      });
+    });
+
     applyFilters();
   }
 
@@ -379,9 +309,21 @@
     var openers = Array.prototype.slice.call(doc.querySelectorAll('[data-search-open]'));
     var closers = Array.prototype.slice.call(searchLayer.querySelectorAll('[data-search-close]'));
     var quickChips = Array.prototype.slice.call(searchLayer.querySelectorAll('[data-search-q]'));
+    var scopeButtons = Array.prototype.slice.call(searchLayer.querySelectorAll('[data-search-scope]'));
     var searchData = window.RPH_SEARCH || [];
     var lastFocused = null;
     var activeResult = -1;
+    var searchScope = 'hub';
+    var HUB_TYPES = { Page: 1, Product: 1, Outcome: 1, Owner: 1, Contact: 1 };
+    var HUB_EXCLUDE = /2027-plan\.html|knowledge-base\.html/;
+    var TYPE_RANK = { Product: 0, Outcome: 1, Page: 2, Owner: 3, Contact: 4, Opportunity: 5, Framework: 6, Project: 7, KPI: 8, Asset: 9 };
+
+    function setScope(nextScope) {
+      searchScope = nextScope === 'all' ? 'all' : 'hub';
+      scopeButtons.forEach(function (button) {
+        button.setAttribute('aria-pressed', String(button.getAttribute('data-search-scope') === searchScope));
+      });
+    }
 
     function escapeHtml(value) {
       return String(value).replace(/[&<>"']/g, function (character) {
@@ -418,6 +360,9 @@
         if (termMatches(desc, term)) score += 3;
         if (termMatches(tags, term)) score += 5;
       });
+      // A lifecycle word should put the product in that phase first.
+      var lifecycle = { pilot: 1, active: 1, maintenance: 1, retired: 1 };
+      if (item.type === 'Product' && lifecycle[query] && termMatches(desc + ' ' + tags, query)) score += 30;
       return score;
     }
 
@@ -435,7 +380,11 @@
       searchHint.hidden = true;
       var normalized = query.toLowerCase();
       var terms = normalized.split(/\s+/).filter(Boolean);
-      var allMatches = searchData.map(function (item) {
+      var scopedData = searchData.filter(function (item) {
+        if (searchScope === 'all') return true;
+        return !!HUB_TYPES[item.type] && !HUB_EXCLUDE.test(item.url || '');
+      });
+      var allMatches = scopedData.map(function (item) {
         return { item: item, score: scoreItem(item, normalized, terms) };
       }).filter(function (entry) {
         return terms.every(function (term) {
@@ -443,18 +392,23 @@
           return termMatches(haystack, term);
         });
       }).sort(function (a, b) {
-        return b.score - a.score || (a.item.type || '').localeCompare(b.item.type || '');
+        return b.score - a.score ||
+          ((TYPE_RANK[a.item.type] === undefined ? 10 : TYPE_RANK[a.item.type]) - (TYPE_RANK[b.item.type] === undefined ? 10 : TYPE_RANK[b.item.type])) ||
+          (a.item.title || '').localeCompare(b.item.title || '');
       });
       var matches = allMatches.slice(0, 10);
 
       if (!matches.length) {
-        searchResults.innerHTML = '<p class="search-empty">No matches for <strong>' + escapeHtml(query) + '</strong>. Try a decision phrase like “trucks not full”, a market filter, or <a href="' + root + 'products.html">browse the products</a>. You can also <a href="' + root + 'team.html#owners">tell the portfolio team</a> the market, decision and constraint.</p>';
+        var scopeNote = searchScope === 'hub'
+          ? ' Try another phrase, switch to <strong>Everything</strong>, or <a href="' + root + 'products.html">browse the products</a>.'
+          : ' Try a broader phrase or <a href="' + root + 'products.html">browse the products</a>.';
+        searchResults.innerHTML = '<p class="search-empty">No matches for <strong>' + escapeHtml(query) + '</strong> in ' + (searchScope === 'hub' ? 'products &amp; outcomes' : 'everything') + '.' + scopeNote + ' You can also <a href="' + root + 'team.html#owners">tell the squad</a> the market, decision and constraint.</p>';
         return;
       }
 
-      var countText = matches.length === allMatches.length
+      var countText = (matches.length === allMatches.length
         ? allMatches.length + ' result' + (allMatches.length === 1 ? '' : 's')
-        : matches.length + ' of ' + allMatches.length + ' results';
+        : matches.length + ' of ' + allMatches.length + ' results') + ' · ' + (searchScope === 'hub' ? 'products & outcomes' : 'everything');
       var html = '<p class="search-results-count">' + countText + '</p>';
       matches.forEach(function (entry) {
         var item = entry.item;
@@ -486,6 +440,7 @@
       closeMobileNav();
       searchLayer.hidden = false;
       doc.body.classList.add('search-open');
+      setScope('hub');
       if (searchInput) {
         searchInput.value = '';
         renderResults('');
@@ -513,6 +468,13 @@
         searchInput.value = chip.getAttribute('data-search-q') || '';
         renderResults(searchInput.value);
         searchInput.focus();
+      });
+    });
+
+    scopeButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        setScope(button.getAttribute('data-search-scope'));
+        if (searchInput) renderResults(searchInput.value);
       });
     });
 
