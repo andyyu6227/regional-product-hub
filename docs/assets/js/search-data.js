@@ -5,7 +5,7 @@ window.RPH_PRODUCTS = [
     "module": "Network",
     "moduleId": "network",
     "phase": "Active",
-    "url": "products/network-optimization.html?v=20261223d",
+    "url": "products/network-optimization.html?v=20261223e",
     "regions": [
       "br",
       "id",
@@ -20,7 +20,7 @@ window.RPH_PRODUCTS = [
     "module": "Line Haul",
     "moduleId": "linehaul",
     "phase": "Active",
-    "url": "products/lh-trips-optimizer.html?v=20261223d",
+    "url": "products/lh-trips-optimizer.html?v=20261223e",
     "regions": [
       "br",
       "id",
@@ -36,7 +36,7 @@ window.RPH_PRODUCTS = [
     "module": "Line Haul",
     "moduleId": "linehaul",
     "phase": "Active",
-    "url": "products/lh-fleet-optimizer.html?v=20261223d",
+    "url": "products/lh-fleet-optimizer.html?v=20261223e",
     "regions": [
       "br",
       "id",
@@ -51,7 +51,7 @@ window.RPH_PRODUCTS = [
     "module": "Line Haul",
     "moduleId": "linehaul",
     "phase": "Active",
-    "url": "products/lh-copilot.html?v=20261223d",
+    "url": "products/lh-copilot.html?v=20261223e",
     "regions": [
       "br",
       "id",
@@ -67,7 +67,7 @@ window.RPH_PRODUCTS = [
     "module": "Cross-domain",
     "moduleId": "crossdomain",
     "phase": "Pilot",
-    "url": "products/e2e-simulator.html?v=20261223d",
+    "url": "products/e2e-simulator.html?v=20261223e",
     "regions": [
       "th",
       "id",

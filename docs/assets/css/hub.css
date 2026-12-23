@@ -2831,3 +2831,90 @@ a.product-card:hover .product-card__arrow {
     font-size: 14px;
   }
 }
+
+/* ==========================================================================
+   v7.3 — Team: A–Z index, alphabetical groups, people-first list
+   ========================================================================== */
+
+.team-index {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 2px 0 20px;
+}
+
+.team-index__label {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.team-index__letters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.team-index__letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.team-index__letter:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.team-group {
+  scroll-margin-top: 96px;
+}
+
+.team-group + .team-group {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.team-group__letter {
+  margin: 12px 22px 4px;
+  color: var(--orange-text);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 700px) {
+  .team-index {
+    margin-bottom: 16px;
+  }
+
+  .team-group__letter {
+    margin: 10px 14px 4px;
+  }
+}
+
+@media (max-width: 560px) {
+  .member-row__focus {
+    display: block;
+  }
+}
