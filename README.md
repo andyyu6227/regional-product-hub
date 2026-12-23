@@ -1,4 +1,4 @@
-# Regional Product hub — simplified report-card site (v7.1)
+# Regional Product hub — simplified report-card site (v7.2)
 
 A deliberately small public demo for Regional Product (Shopee Supply Chain): **Home** explains the idea and helps you search; **Products** follows the OGP Report Cards directory design (title → search → icon module tabs → uniform cards); **Team** is a member list; each member page is their portfolio.
 
@@ -7,8 +7,9 @@ A deliberately small public demo for Regional Product (Shopee Supply Chain): **H
 
 The Streamlit shell embeds the GitHub Pages site full-screen, so deep links should use the Pages URL.
 
-## What is in v7.1 (23 Dec 2026)
+## What is in v7.2 (23 Dec 2026)
 
+- **v7.2 update — Fit for your market on every product page:** directly below How it works, four checks help local teams judge suitability — **When it fits**, **Onboarding cost**, **Local input**, **Pilot criteria** — plus a **Before scaling** limit. Content comes from the internal adoption guide; no pricing is invented (commercial terms are noted as not recorded in this snapshot and to be confirmed with the owner).
 - **v7.1 update — Products page uses the OGP Report Cards design** (https://reports.open.gov.sg/products): `Product report cards` H1 (centred desktop, left mobile), pill search, icon tabs **All / Network / Line Haul / Cross-domain** with active underline, and a flat uniform card grid — logo mark, product name + domain pill, `Owner: … · For market teams`, problem statement, phase pill. 3 columns on desktop, 2 on tablet, 1 on phone. No module headings, no wide single-product rows, no text links. Site chrome (light Home/Products/Team top bar and minimal footer) is kept for consistency with Home/Team.
 - **Phase pills** follow OGP semantics site-wide: Pilot blue, Active green, Maintenance amber, Retired grey.
 - **Only three top-level entries:** Home / Products / Team in the top bar. Home has no body links; the footer has no links. Product cards and team rows are the only ways into product/member pages.
@@ -30,11 +31,11 @@ The Streamlit shell embeds the GitHub Pages site full-screen, so deep links shou
 
 ## What is in this repo
 
-- `docs/` — the built static site served by GitHub Pages: 12 HTML pages (Home, Products, Team, five product pages, four member pages), self-hosted fonts, one CSS file, one JS file and a five-product search index. Latest build: v7.1, 23 Dec 2026 (`SITE_VERSION=20261223c`).
+- `docs/` — the built static site served by GitHub Pages: 12 HTML pages (Home, Products, Team, five product pages, four member pages), self-hosted fonts, one CSS file, one JS file and a five-product search index. Latest build: v7.2, 23 Dec 2026 (`SITE_VERSION=20261223d`).
 - `streamlit_app.py` — Streamlit Community Cloud shell that displays the Pages site edge-to-edge.
 - `requirements.txt`, `.streamlit/config.toml` — Streamlit Cloud settings.
 
-The editable source (`content.py`, `build.py`, `audit_v7.py`, review records and the archived v6 source) lives in the internal work-assistant deliverable; this repo carries the built site for public sharing. v7.1 passed 565 local checks and an independent OGP design-fidelity review (Pass with fixes; both wrapping fixes applied).
+The editable source (`content.py`, `build.py`, `audit_v7.py`, review records and the archived v6 source) lives in the internal work-assistant deliverable; this repo carries the built site for public sharing. v7.2 passed 595 local checks and 83 public checks; the Products OGP design passed an independent fidelity review (Pass with fixes; both wrapping fixes applied).
 
 ## Public exposure
 

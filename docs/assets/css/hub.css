@@ -2715,3 +2715,119 @@ a.product-card:hover .product-card__arrow {
     padding-top: 20px;
   }
 }
+
+/* ==========================================================================
+   v7.2 — Product page: Fit for your market
+   Four local-fit checks (when it fits, onboarding cost, local input, pilot
+   criteria) between How it works and the owner block.
+   ========================================================================== */
+
+.content-section--fit h2 {
+  margin-bottom: 10px;
+}
+
+.fit-lede {
+  max-width: 780px;
+  margin: 0 0 22px;
+  color: var(--muted);
+  font-size: 16.5px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.fit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.fit-card {
+  min-width: 0;
+  padding: 22px 24px;
+  background: #FBF5EF;
+  border: 1px solid #F0E6DB;
+  border-radius: 20px;
+}
+
+.fit-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 14px;
+  border: 1px solid #F0E6DB;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--orange-text);
+}
+
+.fit-card__icon .ico {
+  width: 19px;
+  height: 19px;
+}
+
+.fit-card h3 {
+  margin: 0 0 7px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.fit-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.fit-limit {
+  margin: 18px 0 0;
+  padding: 14px 18px;
+  background: #FBF5EF;
+  border: 1px solid #F0E6DB;
+  border-radius: 16px;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.fit-limit strong {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .fit-lede {
+    margin-bottom: 18px;
+    font-size: 16px;
+  }
+
+  .fit-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .fit-card {
+    padding: 20px;
+  }
+
+  .fit-card h3 {
+    font-size: 19px;
+  }
+
+  .fit-card p {
+    font-size: 15.5px;
+  }
+
+  .fit-limit {
+    margin-top: 14px;
+    padding: 13px 15px;
+    font-size: 14px;
+  }
+}
