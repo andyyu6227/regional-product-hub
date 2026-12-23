@@ -1,21 +1,22 @@
-# Regional Product hub — simplified report-card site (v7)
+# Regional Product hub — simplified report-card site (v7.1)
 
-A deliberately small public demo for Regional Product (Shopee Supply Chain): **Home** explains the idea and helps you search; **Products** is a searchable set of product cards grouped by module; **Team** is a member list; each member page is their portfolio.
+A deliberately small public demo for Regional Product (Shopee Supply Chain): **Home** explains the idea and helps you search; **Products** follows the OGP Report Cards directory design (title → search → icon module tabs → uniform cards); **Team** is a member list; each member page is their portfolio.
 
 - **Site (GitHub Pages):** https://andyyu6227.github.io/regional-product-hub/
 - **Streamlit wrapper:** not created yet — Streamlit Community Cloud has no CLI/API for creating a new app, so the first app needs one manual web click (see below). Suggested URL after deploy: https://regional-product-hub.streamlit.app/
 
 The Streamlit shell embeds the GitHub Pages site full-screen, so deep links should use the Pages URL.
 
-## What is in v7 (23 Dec 2026)
+## What is in v7.1 (23 Dec 2026)
 
+- **v7.1 update — Products page uses the OGP Report Cards design** (https://reports.open.gov.sg/products): `Product report cards` H1 (centred desktop, left mobile), pill search, icon tabs **All / Network / Line Haul / Cross-domain** with active underline, and a flat uniform card grid — logo mark, product name + domain pill, `Owner: … · For market teams`, problem statement, phase pill. 3 columns on desktop, 2 on tablet, 1 on phone. No module headings, no wide single-product rows, no text links. Site chrome (light Home/Products/Team top bar and minimal footer) is kept for consistency with Home/Team.
+- **Phase pills** follow OGP semantics site-wide: Pilot blue, Active green, Maintenance amber, Retired grey.
 - **Only three top-level entries:** Home / Products / Team in the top bar. Home has no body links; the footer has no links. Product cards and team rows are the only ways into product/member pages.
 - **Home:** hero vision + search, **Why this platform** (three audience values), **Product lifecycle** (Pilot / Active / Maintenance / Retired, with counts and one-line definitions). Removed: Who we are, product preview, outcomes strip, CTA band.
-- **Products:** title, live search and five cards under **Network / Line Haul / Cross-domain** — no filter chips, outcomes strip, market coverage, 2027 direction or text links. The module heading carries the product domain; each card shows phase, name, problem statement and an arrow. Single-product modules use a full-width row on desktop; Line Haul is 3-up; all stack on phones.
 - **Team:** four-row member list. Each member page is profile + portfolio: Squad Lead = all five products (“Squad portfolio”); Chengcheng Huang = 3 Line Haul products; Heather Lu = 2 products; Murphy = 2 shared work areas (0.5 FTE total, not 0.5 each).
 - **Product pages:** problem + summary; markets (live / piloting / in build / planned 2027) + next milestone; outcomes or pilot progress with caveat and source line; 4-step how it works; owner email + portfolio link.
 - **Removed pages:** `2027-plan.html`, `knowledge-base.html`, `data-notes.html`, `feedback.html`, `capabilities.html`, `results.html`, `updates.html` — all return 404 on Pages.
-- **Search:** Home typeahead; click a suggestion (or ↑/↓ + Enter) to open a product; Enter and Search both open Products with `?q=` applied. Products filters live and keeps `?q=` in the URL, with clear/Esc/empty states. Phase, module, `savings` and market-code queries act as precise filters; owner names, problems, sources and outcome numbers also match. No global search overlay.
+- **Search + tabs:** Home typeahead; click a suggestion (or ↑/↓ + Enter) to open a product; Enter and Search both open Products with `?q=` applied. Products combines live search with module tabs and keeps `?q=` / `?module=` in the URL, with clear/Esc/empty states. Phase, module, `savings` and market-code queries act as precise filters; owner names, problems, sources and outcome numbers also match. No global search overlay.
 - **Feedback:** email the product owner from any product page (prefilled subject), or reach the Squad Lead on SeaTalk for platform / new-product ideas. No form or register is included.
 
 ## Data and dates
@@ -29,11 +30,11 @@ The Streamlit shell embeds the GitHub Pages site full-screen, so deep links shou
 
 ## What is in this repo
 
-- `docs/` — the built static site served by GitHub Pages: 12 HTML pages (Home, Products, Team, five product pages, four member pages), self-hosted fonts, one CSS file, one JS file and a five-product search index. Latest build: v7, 23 Dec 2026 (`SITE_VERSION=20261223b`).
+- `docs/` — the built static site served by GitHub Pages: 12 HTML pages (Home, Products, Team, five product pages, four member pages), self-hosted fonts, one CSS file, one JS file and a five-product search index. Latest build: v7.1, 23 Dec 2026 (`SITE_VERSION=20261223c`).
 - `streamlit_app.py` — Streamlit Community Cloud shell that displays the Pages site edge-to-edge.
 - `requirements.txt`, `.streamlit/config.toml` — Streamlit Cloud settings.
 
-The editable source (`content.py`, `build.py`, `audit_v7.py`, review records and the archived v6 source) lives in the internal work-assistant deliverable; this repo carries the built site for public sharing.
+The editable source (`content.py`, `build.py`, `audit_v7.py`, review records and the archived v6 source) lives in the internal work-assistant deliverable; this repo carries the built site for public sharing. v7.1 passed 565 local checks and an independent OGP design-fidelity review (Pass with fixes; both wrapping fixes applied).
 
 ## Public exposure
 

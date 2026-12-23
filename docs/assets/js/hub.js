@@ -281,7 +281,7 @@
     });
   }
 
-  // ---- Products filter ----------------------------------------------------
+  // ---- Products filter (search + module tabs) -----------------------------
 
   function initProductFilter() {
     var wrap = document.querySelector('[data-search="products"]');
@@ -290,8 +290,9 @@
     var form = wrap.querySelector('[data-search-form]');
     var input = wrap.querySelector('[data-search-input]');
     var clearButton = wrap.querySelector('[data-search-clear]');
-    var cards = Array.prototype.slice.call(document.querySelectorAll('[data-product-id]'));
-    var groups = Array.prototype.slice.call(document.querySelectorAll('[data-module]'));
+    var root = document.querySelector('[data-products-root]');
+    var cards = Array.prototype.slice.call(root.querySelectorAll('[data-product-id]'));
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-module-tab]'));
     var empty = document.querySelector('[data-empty]');
     var emptyText = document.querySelector('[data-empty-text]');
     var emptyClear = document.querySelector('[data-empty-clear]');
@@ -302,13 +303,24 @@
       byId[product.id] = product;
     });
 
+    var moduleNames = {};
+    var moduleIds = tabs.map(function (tab) {
+      var id = tab.getAttribute('data-module-tab');
+      moduleNames[id] = (tab.querySelector('.catalogue-tab__label') || tab).textContent.trim();
+      return id;
+    });
+
     var params = new URLSearchParams(window.location.search);
+    var currentModule = params.get('module') || 'all';
+    if (moduleIds.indexOf(currentModule) === -1) currentModule = 'all';
     input.value = params.get('q') || '';
 
-    function updateUrl(query) {
+    function updateUrl(query, module) {
       var next = new URLSearchParams(window.location.search);
       if (query) next.set('q', query);
       else next.delete('q');
+      if (module && module !== 'all') next.set('module', module);
+      else next.delete('module');
       var qs = next.toString();
       var url = window.location.pathname + (qs ? '?' + qs : '') + window.location.hash;
       window.history.replaceState(null, '', url);
@@ -320,33 +332,46 @@
 
       cards.forEach(function (card) {
         var product = byId[card.getAttribute('data-product-id')];
-        var show = !query || (product ? productMatches(product, query) : false);
+        var inModule = currentModule === 'all' || card.getAttribute('data-module-id') === currentModule;
+        var queryOk = !query || (product ? productMatches(product, query) : false);
+        var show = inModule && queryOk;
         card.hidden = !show;
         if (show) total += 1;
       });
 
-      groups.forEach(function (group) {
-        var visible = Array.prototype.slice.call(group.querySelectorAll('[data-product-id]')).filter(function (card) {
-          return !card.hidden;
-        }).length;
-        group.hidden = visible === 0;
-        var count = group.querySelector('[data-module-count]');
-        if (count) count.textContent = visible === 1 ? '1 product' : visible + ' products';
+      tabs.forEach(function (tab) {
+        var on = tab.getAttribute('data-module-tab') === currentModule;
+        tab.classList.toggle('is-active', on);
+        tab.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
 
-      var noMatch = Boolean(query) && total === 0;
+      var noMatch = total === 0;
       if (empty) empty.hidden = !noMatch;
       if (emptyText) {
-        emptyText.textContent = query ? 'No products match “' + query + '”.' : 'No products match your search.';
+        emptyText.textContent = query
+          ? 'No products match “' + query + '”.'
+          : 'No products in this module yet.';
+      }
+      if (emptyClear) {
+        emptyClear.textContent = query ? 'Clear search' : 'Show all products';
       }
       if (clearButton) clearButton.hidden = query.length === 0;
+
       if (status) {
-        if (!query) status.textContent = 'Showing all ' + cards.length + ' products.';
-        else if (total === 0) status.textContent = 'No products match ' + query + '.';
-        else status.textContent = total + (total === 1 ? ' product matches ' : ' products match ') + query + '.';
+        if (noMatch) {
+          status.textContent = query
+            ? 'No products match ' + query + '.'
+            : 'No products in this module.';
+        } else if (query) {
+          status.textContent = total + (total === 1 ? ' product matches ' : ' products match ') + query + '.';
+        } else if (currentModule !== 'all') {
+          status.textContent = 'Showing ' + total + (total === 1 ? ' product' : ' products') + ' in ' + moduleNames[currentModule] + '.';
+        } else {
+          status.textContent = 'Showing all ' + total + ' products.';
+        }
       }
 
-      if (syncUrl) updateUrl(query);
+      if (syncUrl) updateUrl(query, currentModule);
     }
 
     function clearSearch() {
@@ -354,6 +379,13 @@
       apply('', true);
       input.focus();
     }
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        currentModule = tab.getAttribute('data-module-tab');
+        apply(input.value, true);
+      });
+    });
 
     input.addEventListener('input', function () {
       apply(input.value, true);
@@ -372,9 +404,29 @@
     });
 
     if (clearButton) clearButton.addEventListener('click', clearSearch);
-    if (emptyClear) emptyClear.addEventListener('click', clearSearch);
+    if (emptyClear) {
+      emptyClear.addEventListener('click', function () {
+        if (input.value.trim()) {
+          clearSearch();
+        } else {
+          currentModule = 'all';
+          input.value = '';
+          apply('', true);
+        }
+      });
+    }
 
     apply(input.value, false);
+
+    // If the page opened on a module tab that is off-screen on a phone, bring
+    // it into view inside the tab strip without scrolling the page.
+    var active = tabs.filter(function (tab) {
+      return tab.getAttribute('data-module-tab') === currentModule;
+    })[0];
+    if (active && active.scrollIntoView) {
+      active.scrollIntoView({ block: 'nearest', inline: 'center' });
+      window.scrollTo(0, 0);
+    }
   }
 
   function init() {
